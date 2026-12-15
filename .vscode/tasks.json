@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "SaaS Factory : ouvrir le tableau de bord", "type": "shell", "command": "npm start", "isBackground": true, "problemMatcher": [] },
+    { "label": "SaaS Factory : créer une SaaS", "type": "shell", "command": "npm run factory -- new", "problemMatcher": [] },
+    { "label": "SaaS Factory : pause (fin d'étape)", "type": "shell", "command": "npm run factory -- pause", "problemMatcher": [] },
+    { "label": "SaaS Factory : pause immédiate", "type": "shell", "command": "npm run factory -- pause --now", "problemMatcher": [] },
+    { "label": "SaaS Factory : reprendre", "type": "shell", "command": "npm run factory -- resume", "problemMatcher": [] },
+    { "label": "SaaS Factory : statut", "type": "shell", "command": "npm run factory -- status", "problemMatcher": [] },
+    { "label": "SaaS Factory : diagnostic", "type": "shell", "command": "npm run doctor", "problemMatcher": [] }
+  ]
+}

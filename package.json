@@ -1,0 +1,14 @@
+{
+  "name": "saas-factory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chaîne d'agents Claude Code qui conçoit, construit et met en ligne des SaaS de niche.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node factory/server.mjs",
+    "factory": "node factory/cli.mjs",
+    "doctor": "node factory/cli.mjs doctor",
+    "test": "node factory/test/e2e.mjs"
+  }
+}

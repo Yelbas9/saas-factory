@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaaS Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2eee4;--sheet:#fbf9f3;--sheet-2:#ebe6d9;--ink:#1b1812;--soft:#68625a;--rule:#d9d3c4;
+  --live:#d6470e;--live-soft:#fbe3d6;--done:#1d6b52;--done-soft:#dcebe2;--wait:#96610a;--wait-soft:#f6e8c8;--stop:#b0202b;--stop-soft:#f8dfdf;--you:#27509f;--you-soft:#e0e8f7;
+  --display:"Bricolage Grotesque","Avenir Next",sans-serif;--body:"Instrument Sans",-apple-system,"Helvetica Neue",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#15140f;--sheet:#1e1c16;--sheet-2:#2a2720;--ink:#f0ebdf;--soft:#a39c8e;--rule:#37342b;
+  --live:#ff7a3d;--live-soft:#3b2115;--done:#5cc6a0;--done-soft:#16302a;--wait:#e2ac50;--wait-soft:#33290f;--stop:#f27a80;--stop-soft:#3a1c1e;--you:#8fb0f2;--you-soft:#1b2640;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 72px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.brand{font:700 19px/1 var(--display);letter-spacing:-.02em;margin:0;margin-right:auto}
+.brand span{color:var(--live)}
+.top select{width:auto;max-width:280px;padding:6px 10px}
+
+/* Le poste de contrôle */
+.now{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:24px 26px 20px;margin-bottom:16px;border-top:5px solid var(--state,var(--rule))}
+.now-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.now-text{flex:1 1 420px;min-width:0}
+.signal{display:flex;align-items:center;gap:9px;font:500 12px/1.3 var(--mono);letter-spacing:.03em;color:var(--state);flex-wrap:wrap}
+.signal i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.signal.pulse i{animation:pulse 1.8s ease-out infinite}
+.signal .when{color:var(--soft)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}100%{box-shadow:0 0 0 11px transparent}}
+.now h2{font:700 clamp(23px,3.2vw,33px)/1.12 var(--display);letter-spacing:-.025em;margin:10px 0 8px;overflow-wrap:anywhere}
+.now .sub{color:var(--soft);margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:transparent;border-radius:4px;padding:9px 14px;font-weight:600;cursor:pointer;line-height:1.2;transition:background .12s,color .12s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.go{background:var(--ink);color:var(--paper)}
+.btn.go:hover{background:var(--live);border-color:var(--live);color:#fff}
+.btn.stop{border-color:var(--stop);color:var(--stop)}
+.btn.stop:hover{background:var(--stop);color:#fff}
+.btn.small{padding:6px 10px;font-size:13px;border-color:var(--rule)}
+.btn.small:hover{border-color:var(--ink)}
+.btn.big{padding:13px 20px;font-size:16px}
+:focus-visible{outline:2px solid var(--live);outline-offset:2px}
+.notice{border-radius:4px;padding:11px 14px;margin:16px 0 0;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.notice.wait{background:var(--wait-soft)}.notice.stop{background:var(--stop-soft)}.notice.you{background:var(--you-soft)}
+.notice>span{flex:1 1 320px}
+
+/* La chaîne de production : un cran par étape */
+.line{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.station{min-width:118px;flex:var(--n) 1 0}
+.station b{display:flex;justify-content:space-between;gap:6px;font:500 11px/1.2 var(--mono);color:var(--soft);white-space:nowrap}
+.station.cur b{color:var(--ink)}
+.ticks{display:flex;gap:2px;margin-top:6px;height:15px}
+.ticks i{flex:1;min-width:2px;background:var(--sheet-2);border-radius:1px}
+.ticks i.done{background:var(--done)}
+.ticks i.skipped{background:color-mix(in srgb,var(--done) 35%,var(--sheet-2))}
+.ticks i.cur{background:var(--state);animation:blink 1.6s ease-in-out infinite}
+.ticks i.failed{background:var(--stop)}
+@keyframes blink{50%{opacity:.35}}
+.stats{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:14px;font:400 12px/1.4 var(--mono);color:var(--soft)}
+.stats b{color:var(--ink);font-weight:500}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:18px 20px;margin-bottom:16px}
+.card h3{font:700 17px/1.2 var(--display);letter-spacing:-.015em;margin:0 0 3px}
+.hint{font-size:13px;color:var(--soft);margin:0 0 12px}
+
+/* Fil d'activité */
+.feed{max-height:430px;overflow:auto;margin:0 -8px;padding:0 8px}
+.ev{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:4px 0;font:400 12.5px/1.5 var(--mono)}
+.ev .verb{color:var(--soft)}
+.ev .what{overflow-wrap:anywhere}
+.ev.text{display:block;font:400 14px/1.5 var(--body);padding:9px 12px;margin:7px 0;background:var(--sheet-2);border-radius:4px}
+.ev.session{display:block;color:var(--soft);font-size:11px;border-bottom:1px dashed var(--rule);padding:12px 0 4px;margin-bottom:4px}
+.ev.result{display:block;color:var(--done);font-weight:500;padding-top:9px}
+.ev.result.bad{color:var(--stop)}
+.empty-feed{color:var(--soft);font-size:14px;margin:0}
+
+/* Le plan */
+details>summary{cursor:pointer;list-style-position:inside}
+.phase{border-top:1px solid var(--rule)}
+.phase:first-of-type{margin-top:10px}
+.phase>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;font-weight:600;list-style:none}
+.phase>summary::before{content:"▸";color:var(--soft);margin-right:-2px;transition:transform .12s}
+.phase[open]>summary::before{transform:rotate(90deg)}
+.phase>summary span:first-of-type{margin-right:auto}
+.phase .count{font:400 12px var(--mono);color:var(--soft)}
+.ms{font:500 11px/1.4 var(--mono);color:var(--soft);padding:10px 0 3px}
+.step{display:flex;gap:10px;align-items:baseline;width:100%;background:none;border:0;border-top:1px dotted var(--rule);padding:6px 0;text-align:left;font-size:14px}
+button.step{cursor:pointer}
+button.step:hover .name{text-decoration:underline}
+.step .mark{font:500 12px var(--mono);width:16px;flex:none;text-align:center;color:var(--soft)}
+.step .name{flex:1;min-width:0}
+.step .right{font:400 11.5px var(--mono);color:var(--soft);white-space:nowrap}
+.step.done .mark{color:var(--done)}
+.step.pending .name{color:var(--soft)}
+.step.skipped .name{color:var(--soft);text-decoration:line-through}
+.step.active{font-weight:600}
+.step.active .mark,.step.active .right{color:var(--state)}
+.step.failed .mark,.step.failed .right{color:var(--stop)}
+
+/* Projet, quota */
+.path{display:block;font:400 12px/1.5 var(--mono);background:var(--sheet-2);padding:8px 10px;border-radius:4px;overflow-wrap:anywhere;margin:8px 0 10px}
+.minihead{font:500 11px var(--mono);letter-spacing:.03em;color:var(--soft);margin:16px 0 5px}
+.links{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:var(--sheet-2);border:0;border-radius:3px;padding:4px 8px;font-size:13px;cursor:pointer}
+.chip:hover{background:var(--ink);color:var(--paper)}
+.commit{display:flex;gap:8px;justify-content:space-between;font-size:13px;padding:4px 0;border-top:1px dotted var(--rule)}
+.commit span:last-child{font:400 11px var(--mono);color:var(--soft);white-space:nowrap}
+.gauge{margin:12px 0}
+.gauge .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.gauge .pct{font:700 22px/1 var(--display)}
+.gauge .track{height:7px;background:var(--sheet-2);border-radius:1px;margin-top:6px;overflow:hidden}
+.gauge .track i{display:block;height:100%;background:var(--done)}
+.gauge.hi .track i{background:var(--wait)}
+.gauge small{display:block;font:400 11.5px var(--mono);color:var(--soft);margin-top:4px}
+label{font-size:13px;font-weight:600;display:block;margin:12px 0 5px}
+textarea,input,select{width:100%;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:9px 11px}
+textarea{min-height:72px;resize:vertical}
+.logbox{font:400 12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin:12px 0 0;color:var(--soft)}
+
+/* Idées et validation */
+.idea{border-top:1px solid var(--rule);padding:14px 0;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start}
+.idea .rank{font:700 28px/1 var(--display);color:var(--soft)}
+.idea:first-of-type .rank{color:var(--live)}
+.idea h4{font:700 16px var(--display);margin:0 0 2px}
+.tag{font:400 11.5px var(--mono);padding:2px 6px;border-radius:3px;background:var(--sheet-2);color:var(--soft);margin:6px 4px 0 0;display:inline-block}
+.score{font:700 24px/1 var(--display);text-align:right;margin-bottom:8px}
+@media (max-width:600px){.idea{grid-template-columns:minmax(0,1fr)}.score{text-align:left}}
+
+/* Lecteur de documents */
+dialog{width:min(860px,calc(100vw - 32px));max-height:86vh;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink);padding:0}
+dialog::backdrop{background:rgba(20,18,12,.45)}
+.dlg-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--sheet);border-bottom:1px solid var(--rule);z-index:1}
+.dlg-head h3{font:700 17px var(--display);margin:0;overflow-wrap:anywhere}
+.dlg-body{padding:6px 20px 22px}
+.md h1,.md h2,.md h3{font-family:var(--display);letter-spacing:-.015em;line-height:1.2;margin:20px 0 6px}
+.md h1{font-size:23px}.md h2{font-size:18px}.md h3,.md h4{font-size:15px}
+.md code{font:12.5px var(--mono);background:var(--sheet-2);padding:1px 4px;border-radius:3px}
+.md pre{font:12.5px/1.5 var(--mono);background:var(--sheet-2);padding:10px;border-radius:4px;overflow:auto}
+.md pre code{background:none;padding:0}
+.md .tw{overflow:auto}
+.md table{border-collapse:collapse;font-size:13px;margin:10px 0}
+.md td,.md th{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1}
+.intro{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 class="brand">SaaS<span>/</span>Factory</h1><div id="switch"></div></div>
+  <div id="now"></div>
+  <div class="cols"><main id="main"></main><aside id="side"></aside></div>
+</div>
+<dialog id="dlg"><div class="dlg-head"><h3 id="dlg-title"></h3><button class="btn small" onclick="document.getElementById('dlg').close()">Fermer</button></div><div class="dlg-body" id="dlg-body"></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+const LABELS={queued:'En file',running:'En cours',paused:'En pause',awaiting_choice:'À toi de choisir',awaiting_approval:'À toi de valider',needs_user:'Action requise',waiting_limit:'Limite atteinte',done:'Publiée',failed:'Échec'};
+const ROLES={'market-scout':'Chercheur de marché',ideator:'Idéateur','devils-advocate':'Avocat du diable','business-analyst':'Analyste business',judge:'Jury','product-manager':'Product manager',architect:'Architecte','ux-designer':'Designer UX',developer:'Développeur',reviewer:'Relecteur','qa-tester':'Testeur','security-auditor':'Auditeur sécurité','legal-writer':'Rédacteur juridique','launch-marketer':'Marketing',devops:'DevOps'};
+const PHASES=['Idéation','Cadrage','Développement','Qualité','Mise en ligne'];
+const ACTIVE=['running','retry','interrupted','failed'];
+const STALE_MS=10*60*1000;
+let selected=null,data=null,busy=false,firstRender=true;
+const openState={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),4000)}
+async function api(p,body){
+  const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json','X-Factory':'1'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){toast(j.error||'Erreur');throw new Error(j.error)}
+  return j;
+}
+function span(ms){
+  const s=Math.max(0,Math.round(ms/1000));
+  if(s<60)return s+' s';
+  const m=Math.round(s/60);if(m<60)return m+' min';
+  const h=Math.floor(m/60);if(h<48)return h+' h '+String(m%60).padStart(2,'0');
+  return Math.floor(h/24)+' j '+(h%24)+' h';
+}
+const ago=iso=>iso?span(Date.now()-new Date(iso).getTime()):'?';
+const when=iso=>iso?new Date(iso).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+
+async function load(){
+  if(busy)return;
+  try{
+    const r=await fetch('/api/state'+(selected?'?id='+selected:''));data=await r.json();
+    const a=document.activeElement;
+    if(a&&['TEXTAREA','INPUT','SELECT'].includes(a.tagName))return;
+    render();
+  }catch{$('#now').innerHTML='<div class="now" style="--state:var(--stop)"><div class="signal" ><i></i>Tableau de bord déconnecté</div><h2>Le serveur ne répond plus</h2><p class="sub">Relance « Lancer SaaS Factory ». Le travail en cours continue sans lui.</p></div>'}
+}
+
+// ---------- État réel : ce que dit le fichier + si le processus est vivant ----------
+function view(run){
+  const stopped=!run.alive&&['running','queued','waiting_limit'].includes(run.status);
+  const cur=run.steps.find(s=>ACTIVE.includes(s.status))||run.steps.find(s=>!['done','skipped'].includes(s.status));
+  const v={stopped,cur,pulse:false,color:'var(--soft)',label:LABELS[run.status]||run.status,title:'',sub:''};
+  const stepName=cur?cur.title:'';
+  if(stopped){Object.assign(v,{color:'var(--stop)',label:'Arrêtée',title:'L’usine ne tourne plus',sub:`Le processus s’est arrêté, sans doute parce que le Mac s’est éteint. Le travail est conservé : « Reprendre » repart de « ${stepName} ».`})}
+  else if(run.status==='running'){
+    Object.assign(v,{color:'var(--live)',pulse:true,title:stepName||'Démarrage…',sub:cur?.role?`${ROLES[cur.role]||cur.role} · commencé il y a ${ago(cur.startedAt)}, veille comprise · essai ${cur.attempts||1}/3`:''});
+  }
+  else if(run.status==='waiting_limit')Object.assign(v,{color:'var(--wait)',title:'En attente du quota Claude',sub:`${run.message||''} Reprise automatique ${run.waitUntil?when(run.waitUntil):'à la réinitialisation'}.`});
+  else if(run.status==='paused')Object.assign(v,{color:'var(--wait)',title:'En pause',sub:stepName?`Prochaine étape : ${stepName}.`:''});
+  else if(run.status==='awaiting_choice')Object.assign(v,{color:'var(--you)',title:'À toi : choisis l’idée à construire',sub:'Les agents attendent ton choix, plus bas.'});
+  else if(run.status==='awaiting_approval')Object.assign(v,{color:'var(--you)',title:'À toi : teste et valide',sub:'La prévisualisation est prête. Rien n’est publié sans ton accord.'});
+  else if(run.status==='needs_user')Object.assign(v,{color:'var(--stop)',title:'Il faut ton intervention',sub:run.message||''});
+  else if(run.status==='done')Object.assign(v,{color:'var(--done)',title:'Publiée',sub:''});
+  else Object.assign(v,{title:v.label});
+  return v;
+}
+
+function controls(run,v){
+  const b=[];
+  if(run.alive&&['running','waiting_limit','queued'].includes(run.status)){
+    if(!run.pausePending)b.push(`<button class="btn" onclick="act('pause',{mode:'soft'})" title="L'étape en cours se termine d'abord">Pause en fin d’étape</button>`);
+    b.push(`<button class="btn stop" onclick="act('pause',{mode:'hard'})" title="Coupe tout de suite ; l'étape reprendra où elle en était">Arrêter maintenant</button>`);
+  }
+  if(!run.alive&&(v.stopped||run.status==='paused'))b.push(`<button class="btn go big" onclick="act('resume')">Reprendre</button>`);
+  if(!run.alive&&run.status==='needs_user'){b.push(`<button class="btn go" onclick="act('resume')">Réessayer</button>`);b.push(`<button class="btn" onclick="act('skip')">Passer l’étape</button>`)}
+  return b.join('');
+}
+
+function nowCard(run,v){
+  const done=run.steps.filter(s=>['done','skipped'].includes(s.status)).length;
+  const last=run.activity?.lastAt;
+  const quiet=v.cur&&run.status==='running'&&run.alive&&last&&Date.now()-new Date(last).getTime()>STALE_MS;
+  const signal=run.status==='running'&&run.alive&&last?`<span class="when">dernière activité il y a ${ago(last)}</span>`:'';
+  let notices='';
+  if(run.pausePending&&run.alive)notices+=`<div class="notice wait"><span><b>Pause demandée.</b> L’usine s’arrêtera à la fin de cette étape, ce qui peut prendre longtemps. D’ici là, elle continue de travailler.</span><button class="btn small" onclick="act('cancel-pause')">Annuler la pause</button></div>`;
+  if(quiet)notices+=`<div class="notice wait"><span>Rien de nouveau depuis ${ago(last)}. Un test long ou une longue réflexion peuvent l’expliquer. Si le Mac vient de se réveiller, l’agent repart tout seul.</span></div>`;
+  return `<div class="now ${firstRender?'intro':''}" style="--state:${v.color}">
+    <div class="now-head"><div class="now-text">
+      <div class="signal ${v.pulse?'pulse':''}"><i></i>${esc(v.label.toUpperCase())} ${signal}</div>
+      <h2>${esc(v.title)}</h2>${v.sub?`<p class="sub">${esc(v.sub)}</p>`:''}
+    </div><div class="actions">${controls(run,v)}</div></div>
+    ${notices}
+    <div class="line">${PHASES.map(p=>{const st=run.steps.filter(s=>s.phase===p);const d=st.filter(s=>['done','skipped'].includes(s.status)).length;
+      return `<div class="station ${v.cur?.phase===p?'cur':''}" style="--n:${Math.max(st.length,1)}"><b><span>${p}</span><span>${d}/${st.length}</span></b><div class="ticks">${st.map(s=>`<i class="${s===v.cur&&s.status!=='failed'?'cur':s.status}" title="${esc(s.title)}"></i>`).join('')}</div></div>`}).join('')}</div>
+    <div class="stats"><span><b>${esc(run.name||'Idée à choisir')}</b></span><span><b>${done}/${run.steps.length}</b> étapes</span><span><b>${run.totals.claudeCalls}</b> appels Claude terminés</span><span title="Équivalent tarif API, non facturé sur l'abonnement"><b>$${run.totals.costUsd}</b> équivalent API (non facturé)</span></div>
+  </div>`;
+}
+
+// ---------- Fil d'activité ----------
+function feedHtml(feed){
+  return feed.map(e=>{
+    if(e.kind==='action')return `<div class="ev"><span class="verb">${esc(e.verb)}</span><span class="what">${esc(e.text)}</span></div>`;
+    if(e.kind==='text')return `<div class="ev text">${esc(e.text)}</div>`;
+    if(e.kind==='session')return `<div class="ev session">${e.resumed?'Reprise de la session':'Session ouverte'} · ${esc(when(e.at))}</div>`;
+    if(e.kind==='result')return `<div class="ev result ${e.ok?'':'bad'}">${e.ok?'✓ Agent terminé':'✕ Agent terminé en erreur ('+esc(e.subtype)+')'} · ${e.turns} tours</div>`;
+    return '';
+  }).join('');
+}
+function activityCard(run){
+  const a=run.activity;
+  const step=a&&run.steps.find(s=>s.id===a.stepId);
+  const body=a?.feed?.length?`<div class="feed" id="feed">${feedHtml(a.feed)}</div>`:`<p class="empty-feed">Pas encore d’activité enregistrée pour cette étape.</p>`;
+  return `<div class="card ${firstRender?'intro':''}" style="animation-delay:.06s"><h3>${run.alive?'En direct':'Dernière activité'}</h3><p class="hint">${step?esc(step.title)+'. ':''}${run.alive?'Actions et messages de l’agent, mis à jour toutes les 3 secondes.':'Ce que l’agent faisait en dernier.'}</p>${body}</div>`;
+}
+
+// ---------- Le plan ----------
+function stepRow(run,s,v){
+  const active=s===v.cur&&ACTIVE.includes(s.status);
+  const mark={done:'✓',skipped:'–',failed:'✕',running:'●',retry:'↻',interrupted:'❙❙'}[s.status]||'·';
+  const right=s.status==='done'&&s.endedAt?when(s.endedAt):s.status==='skipped'?'sautée':s.status==='failed'?'échec':active?(s.status==='interrupted'?'interrompue':s.status==='retry'?'nouvel essai':v.stopped?'arrêtée':'en cours'):'';
+  const cls=`step ${s.status} ${active?'active':''}`;
+  const inner=`<span class="mark">${mark}</span><span class="name">${esc(s.title)}${s.attempts>1?` <small>×${s.attempts}</small>`:''}</span><span class="right">${right}</span>`;
+  const hasLog=s.role&&!['pending','skipped'].includes(s.status);
+  return hasLog?`<button class="${cls}" data-step="${esc(s.id)}" data-title="${esc(s.title)}">${inner}</button>`:`<div class="${cls}">${inner}</div>`;
+}
+function planCard(run,v){
+  const titles=Object.fromEntries((run.milestones||[]).map(m=>[m.id,m.title]));
+  const body=PHASES.map(p=>{
+    const st=run.steps.filter(s=>s.phase===p);if(!st.length)return '';
+    const d=st.filter(s=>['done','skipped'].includes(s.status)).length;
+    const id='ph-'+PHASES.indexOf(p);
+    const open=openState[id]??(v.cur?.phase===p);
+    let lastMs=null;
+    const rows=st.map(s=>{
+      const m=/-(m\d+)(?:-|$)/.exec(s.id)?.[1];
+      let head='';
+      if(m&&m!==lastMs){lastMs=m;head=`<div class="ms">${esc(m.toUpperCase())} · ${esc(titles[m]||'')}</div>`}
+      return head+stepRow(run,s,v);
+    }).join('');
+    return `<details class="phase" id="${id}" ${open?'open':''}><summary><span>${p}</span><span class="count">${d}/${st.length}</span></summary>${rows}</details>`;
+  }).join('');
+  return `<div class="card ${firstRender?'intro':''}" style="animation-delay:.12s"><h3>Le plan</h3><p class="hint">Clique sur une étape passée pour lire ce que l’agent a fait.</p>${body}</div>`;
+}
+
+// ---------- Cartes « à toi de jouer » ----------
+function ideasCard(run){
+  return `<div class="card"><h3>Choisis ton idée</h3><p class="hint">De la plus prometteuse à la moins prometteuse. Les scores sont des estimations argumentées, pas des données de marché. <a href="#" data-doc="docs/ideation/05-shortlist.md" data-title="Classement des idées">Détails</a></p>
+  ${run.ideas.map((i,n)=>`<div class="idea"><div class="rank">${esc(i.rank||n+1)}</div>
+    <div><h4>${esc(i.name)}</h4><div>${esc(i.pitch)}</div>
+      <div class="hint" style="margin:6px 0 0">✓ ${esc(i.why||'')}<br>⚠ ${esc(i.risk||'')}</div>
+      ${(i.platforms||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}<span class="tag">${esc(i.pricing)}</span>${i.effort?`<span class="tag">effort ${esc(i.effort)}</span>`:''}${i.target?`<span class="tag">${esc(i.target)}</span>`:''}</div>
+    <div><div class="score">${esc(i.score)}</div><button class="btn go" onclick="choose(${n},'${esc(i.name).replace(/'/g,"\\'")}')">Choisir</button></div></div>`).join('')}</div>`;
+}
+function approvalCard(run){
+  const d=run.deploy||{};const p=d.preview||{};
+  return `<div class="card"><h3>Teste et valide</h3>
+   ${p.web?`<p><a class="btn go big" style="display:inline-block;text-decoration:none" href="${esc(p.web)}" target="_blank" rel="noopener">Ouvrir la prévisualisation ↗</a></p>`:''}
+   ${p.mobile?`<div class="notice you"><span><b>Mobile :</b> ${esc(p.mobile)}</span></div>`:''}
+   ${(d.checklist||[]).length?`<div class="minihead">À VÉRIFIER</div><ul>${d.checklist.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
+   <div class="minihead">CE QUI SERA EXÉCUTÉ SI TU VALIDES</div><div class="path">${esc((d.prod?.commands||['(aucune commande)']).join('\n'))}</div>
+   ${d.prod?.notes?`<p class="hint">${esc(d.prod.notes)}</p>`:''}
+   <button class="btn go big" onclick="approve()">Valider et publier</button>
+   <label for="fb">Ou demande des modifications</label><textarea id="fb" placeholder="Décris précisément ce qui ne va pas ou ce que tu veux changer…"></textarea>
+   <div style="margin-top:10px"><button class="btn" onclick="changes()">Envoyer aux agents</button></div></div>`;
+}
+function doneCard(run){
+  const out=(run.publishOutputs||[]).map(o=>`$ ${o.cmd}\n${o.out}`).join('\n\n');
+  return `<div class="card"><h3>Publiée</h3><p>Il reste à compléter <a href="#" data-doc="docs/legal-todo.md" data-title="À compléter (légal)">les points légaux</a> et à suivre <a href="#" data-doc="docs/launch/plan.md" data-title="Plan de lancement">le plan de lancement</a>.</p>
+  ${out?`<details id="d-pub" ${openState['d-pub']?'open':''}><summary>Sortie de la publication</summary><div class="logbox">${esc(out)}</div></details>`:''}</div>`;
+}
+
+// ---------- Colonne de droite ----------
+function projectCard(run){
+  const p=run.project;
+  return `<div class="card ${firstRender?'intro':''}" style="animation-delay:.1s"><h3>Ton projet</h3>
+    <p class="hint" style="margin:0">Le code et les documents sont ici, sur ton Mac :</p>
+    <code class="path">${esc(p.path)}</code>
+    <div class="links"><button class="btn small" onclick="openWs('finder')">Ouvrir dans le Finder</button><button class="btn small" onclick="openWs('vscode')">Ouvrir dans VS Code</button><button class="btn small" onclick="copyPath()">Copier</button></div>
+    ${p.docs.length?`<div class="minihead">DOCUMENTS PRODUITS</div><div class="links">${p.docs.map(d=>`<button class="chip" data-doc="${esc(d.path)}" data-title="${esc(d.label)}">${esc(d.label)}</button>`).join('')}</div>`:''}
+    ${p.changed.length?`<div class="minihead">EN COURS D’ÉCRITURE · ${p.changed.length} ÉLÉMENT${p.changed.length>1?'S':''}</div><div class="logbox" style="margin:0;max-height:110px">${p.changed.slice(0,20).map(esc).join('\n')}${p.changed.length>20?`\n… et ${p.changed.length-20} autres`:''}</div>`:''}
+    ${p.commits.length?`<div class="minihead">DERNIÈRES ÉTAPES SAUVEGARDÉES</div>${p.commits.map(c=>`<div class="commit"><span>${esc(c.subject)}</span><span>${esc(when(c.at))}</span></div>`).join('')}`:''}
+  </div>`;
+}
+function gauge(label,w,max){
+  if(!w||w.pct==null)return `<div class="gauge"><div class="lbl"><span>${label}</span><span class="hint" style="margin:0">en cours de lecture…</span></div><div class="track"><i style="width:0"></i></div></div>`;
+  const reset=w.resetsLabel||(w.resetsAt?when(w.resetsAt):'');
+  return `<div class="gauge ${w.pct>=max?'hi':''}"><div class="lbl"><span>${label}</span><span class="pct">${Math.round(w.pct)} %</span></div><div class="track"><i style="width:${Math.min(100,w.pct)}%"></i></div><small>${reset?'remise à zéro le '+esc(reset)+' · ':''}arrêt à ${max} %</small></div>`;
+}
+function quotaCard(usage,config){
+  return `<div class="card ${firstRender?'intro':''}" style="animation-delay:.14s"><h3>Ton quota Claude</h3>${gauge('Fenêtre de 5 h',usage.five_hour,config.limits.maxFiveHourPct)}${gauge('Semaine',usage.seven_day,config.limits.maxWeeklyPct)}
+   ${usage.measuredAt?`<p class="hint" style="margin:0">Mesuré il y a ${ago(usage.measuredAt)}, compte tout ton usage de Claude, pas seulement l’usine.</p>`:''}</div>`;
+}
+function newForm(){return `<label for="theme">Thème ou contrainte (facultatif)</label>
+  <textarea id="theme" placeholder="Ex. : outils pour artisans du bâtiment, ou une app mobile pour les coachs sportifs…"></textarea>
+  <div style="margin-top:12px"><button class="btn go big" onclick="createSaas()">Créer une SaaS</button></div>`}
+function settingsCard(c){
+  return `<div class="card"><details id="d-set" ${openState['d-set']?'open':''}><summary style="font-weight:600">Réglages</summary>
+   <label for="l5">Arrêter à (% de la fenêtre de 5 h)</label><input id="l5" type="number" min="10" max="100" value="${c.limits.maxFiveHourPct}">
+   <label for="l7">Arrêter à (% de la semaine)</label><input id="l7" type="number" min="10" max="100" value="${c.limits.maxWeeklyPct}">
+   <label for="ar">Après une limite</label><select id="ar"><option value="1" ${c.limits.autoResumeAfterLimit?'selected':''}>Reprendre automatiquement</option><option value="0" ${!c.limits.autoResumeAfterLimit?'selected':''}>Rester en pause</option></select>
+   <label for="pm">Permissions des agents</label><select id="pm">${['bypassPermissions','auto','acceptEdits'].map(m=>`<option ${c.claude.permissionMode===m?'selected':''}>${m}</option>`).join('')}</select>
+   <label for="on">Ton nom (pages légales)</label><input id="on" value="${esc(c.owner.name)}">
+   <label for="oc">Entreprise</label><input id="oc" value="${esc(c.owner.company)}">
+   <label for="os">SIRET</label><input id="os" value="${esc(c.owner.siret)}">
+   <label for="oe">Email de contact</label><input id="oe" value="${esc(c.owner.email)}">
+   <label for="oa">Adresse</label><input id="oa" value="${esc(c.owner.address)}">
+   <div style="margin-top:14px"><button class="btn go" onclick="saveCfg()">Enregistrer</button></div>
+   <p class="hint" style="margin:10px 0 0">Modèles par rôle et options avancées : factory.config.json.</p></details></div>`;
+}
+
+// ---------- Affichage ----------
+function keepScroll(sel,fn){
+  const old=$(sel);const stick=old&&old.scrollHeight-old.scrollTop-old.clientHeight<40;const top=old?.scrollTop;
+  fn();
+  const el=$(sel);if(el)el.scrollTop=(!old||stick)?el.scrollHeight:top;
+}
+function render(){
+  const {run,runs,usage,config,active}=data;
+  $('#switch').innerHTML=runs.length>1?`<select id="pick" aria-label="Projet">${runs.map(r=>`<option value="${esc(r.id)}" ${run?.id===r.id?'selected':''}>${esc(r.name||r.id)} · ${esc(LABELS[r.status]||r.status)}</option>`).join('')}</select>`:'';
+  if($('#pick'))$('#pick').onchange=e=>{selected=e.target.value;e.target.blur();load()};
+  if(!run){
+    $('#now').innerHTML=`<div class="now intro" style="--state:var(--live)"><h2>Lance ta première SaaS</h2><p class="sub">Les agents cherchent des besoins réels, débattent, classent les meilleures idées, puis construisent celle que tu choisis jusqu’à la mise en ligne.</p>${newForm()}</div>`;
+    $('#main').innerHTML='';
+  }else{
+    const v=view(run);
+    $('#now').innerHTML=nowCard(run,v);
+    const fb=$('#fb')?.value;
+    keepScroll('#feed',()=>{
+      let h='';
+      if(run.status==='awaiting_choice'&&run.ideas)h+=ideasCard(run);
+      if(run.status==='awaiting_approval')h+=approvalCard(run);
+      if(run.status==='done')h+=doneCard(run);
+      h+=activityCard(run)+planCard(run,v);
+      h+=`<div class="card"><details id="d-log" ${openState['d-log']?'open':''}><summary style="font-weight:600">Journal de l’usine</summary><div class="logbox">${esc((run.log||'').trim().split('\n').reverse().join('\n'))}</div></details></div>`;
+      const top=$('.logbox')?.scrollTop;
+      $('#main').innerHTML=h;
+      if(top&&$('.logbox'))$('.logbox').scrollTop=top;
+    });
+    if(fb&&$('#fb'))$('#fb').value=fb;
+  }
+  // Réglages ouverts : on ne touche pas au formulaire pendant la saisie.
+  if(!openState['d-set']||firstRender){
+    const theme=$('#theme')?.value;
+    let s='';
+    if(run)s+=projectCard(run);
+    s+=quotaCard(usage,config);
+    if(run&&!active&&['done','paused','needs_user'].includes(run.status))s+=`<div class="card"><h3>Nouvelle SaaS</h3>${newForm()}</div>`;
+    s+=settingsCard(config);
+    $('#side').innerHTML=s;
+    if(theme&&$('#theme'))$('#theme').value=theme;
+  }
+  firstRender=false;
+}
+
+// ---------- Actions ----------
+const DONE_MSG={pause:'Pause demandée : l’usine s’arrêtera à la fin de l’étape en cours.',resume:'Reprise lancée.',skip:'Étape passée, reprise lancée.','cancel-pause':'Pause annulée : l’usine continue.',choose:'Choix enregistré, la construction démarre.',approve:'Validé : publication en cours.',changes:'Demande envoyée aux agents.'};
+async function act(a,extra){
+  busy=true;
+  try{await api('/api/'+a,{id:data.run.id,...extra});toast(extra?.mode==='hard'?'Arrêt en cours : l’étape reprendra où elle en était.':DONE_MSG[a])}
+  finally{busy=false;load();setTimeout(load,900)}
+}
+async function createSaas(){busy=true;try{const r=await api('/api/new',{theme:$('#theme').value});selected=r.id;toast('C’est parti : les agents cherchent des idées.')}finally{busy=false;load()}}
+async function choose(n,name){if(!confirm('Construire « '+name+' » ?'))return;await act('choose',{index:n})}
+async function approve(){if(!confirm('Publier en production ? Les commandes affichées seront exécutées.'))return;await act('approve')}
+async function changes(){const f=$('#fb').value.trim();if(!f)return toast('Écris ton retour d’abord.');await act('changes',{feedback:f})}
+async function openWs(target){await api('/api/open',{id:data.run.id,target})}
+async function copyPath(){try{await navigator.clipboard.writeText(data.run.project.path);toast('Chemin copié.')}catch{toast('Copie impossible ici.')}}
+async function saveCfg(){
+  busy=true;
+  try{await api('/api/config',{config:{limits:{maxFiveHourPct:+$('#l5').value,maxWeeklyPct:+$('#l7').value,autoResumeAfterLimit:$('#ar').value==='1'},claude:{permissionMode:$('#pm').value},
+    owner:{name:$('#on').value,company:$('#oc').value,siret:$('#os').value,email:$('#oe').value,address:$('#oa').value}}});toast('Réglages enregistrés (appliqués à la prochaine reprise).')}
+  finally{busy=false;load()}
+}
+
+// ---------- Lecteur de documents et de journaux ----------
+function inline(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
+function markdown(src){
+  const out=[];const lines=esc(src).split('\n');let list=false;
+  const endList=()=>{if(list){out.push('</ul>');list=false}};
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i];
+    if(l.startsWith('```')){endList();const code=[];while(++i<lines.length&&!lines[i].startsWith('```'))code.push(lines[i]);out.push(`<pre><code>${code.join('\n')}</code></pre>`);continue}
+    const h=/^(#{1,4}) (.*)/.exec(l);
+    if(h){endList();out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`);continue}
+    if(/^\s*\|/.test(l)){endList();const rows=[];for(;i<lines.length&&/^\s*\|/.test(lines[i]);i++)rows.push(lines[i]);i--;
+      out.push('<div class="tw"><table>'+rows.filter(r=>!/^\s*\|[\s:|-]+\|\s*$/.test(r)).map(r=>'<tr>'+r.trim().replace(/^\||\|$/g,'').split('|').map(c=>`<td>${inline(c.trim())}</td>`).join('')+'</tr>').join('')+'</table></div>');continue}
+    const li=/^\s*(?:[-*]|\d+\.) (.*)/.exec(l);
+    if(li){if(!list){out.push('<ul>');list=true}out.push(`<li>${inline(li[1])}</li>`);continue}
+    endList();
+    if(l.trim())out.push(`<p>${inline(l)}</p>`);
+  }
+  endList();
+  return out.join('');
+}
+function showDialog(title,html){$('#dlg-title').textContent=title;$('#dlg-body').innerHTML=html;$('#dlg').showModal();$('#dlg-body').parentElement.scrollTop=0}
+document.addEventListener('click',async e=>{
+  const sum=e.target.closest('summary');
+  if(sum){const d=sum.parentElement;if(d.id)openState[d.id]=!d.open}
+  const doc=e.target.closest('[data-doc]');
+  if(doc){
+    e.preventDefault();
+    const p=doc.dataset.doc;
+    const t=await (await fetch(`/api/doc?id=${data.run.id}&path=${encodeURIComponent(p)}`)).text();
+    showDialog(doc.dataset.title,p.endsWith('.md')?`<div class="md">${markdown(t)}</div>`:`<div class="md"><pre>${esc(t)}</pre></div>`);
+  }
+  const step=e.target.closest('[data-step]');
+  if(step){
+    const feed=await (await fetch(`/api/step-log?id=${data.run.id}&step=${encodeURIComponent(step.dataset.step)}&format=feed`)).json();
+    showDialog(step.dataset.title,feedHtml(feed)||'<p class="empty-feed">Rien d’enregistré pour cette étape.</p>');
+  }
+});
+load();setInterval(load,3000);
+</script>
+</body>
+</html>
